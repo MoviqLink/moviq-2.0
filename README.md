@@ -15,13 +15,19 @@ The sample departures are six and twenty-four minutes after sample creation. Use
 
 ## Run locally
 
-Serve the repository with `python3 -m http.server 8080 --bind 127.0.0.1` and open `http://localhost:8080/travel/index.html`. The app and its pinned Firebase browser SDK ship together. To generate a file for the import control, run `node tools/travel-demo.mjs > travel-plan.json`.
+Run `node tools/serve.mjs` from the repository root and open the loopback address printed in the terminal. The browser SDK ships with the reader. The local server uses Node.js and curl, binds only to the loopback interface and provides the same public Firebase settings used by the hosted demo when you opt in to cloud inference. No Firebase credentials or npm installation are needed for this test.
+
+Use `node --test tests/reader.test.mjs` for the offline timetable checks. To generate a fresh file for the import control, run `node tools/travel-demo.mjs > travel-plan.json`.
 
 ## How Firebase is used
 
 `travel/intent.js` imports the Firebase JS SDK, calls `getGenerativeModel` and `generateContent`, and reads the SDK's reported inference source. Local-only requests use `ONLY_ON_DEVICE`. With explicit cloud consent, `PREFER_ON_DEVICE` enables Gemini Developer API fallback under Firebase App Check with reCAPTCHA Enterprise. The model receives the entered sentence and returns a constrained action. The trip and deadline stay in the reader. `travel/schedule.js` uses published or sample departures to calculate the result.
 
-The default checkout runs locally with cloud interpretation disabled. On the public Pages origin, the reader loads its Firebase web settings from Firebase Hosting after the traveller opts in and requests an interpretation. A deployment can supply the public Firebase web options, enabled cloud model and App Check site key through its build settings. App Check must be enabled in the Firebase project and the deployed origin registered. The hosted reader obtains the public browser configuration for its deployment. A sample Pages build workflow is included in `tools/pages-workflow.example.yml` for maintainers who deploy with Actions.
+### Where the web configuration comes from
+
+The small `travel/firebase-options.js` file in this repository points to the demo's public configuration on Firebase Hosting. On GitHub Pages the reader fetches those settings **after you allow cloud interpretation and submit a request**. App Check then obtains a reCAPTCHA Enterprise token before Firebase AI Logic sends the request to Gemini. The separate on-device path can reopen and run offline once the reader and the model have been saved.
+
+To test the two paths, read the source label directly below the arrival time. We verified **Gemini in cloud** on the public Pages origin with production App Check and **Gemini on device** with a saved sample and the browser offline. In both tests the bus change preserved a four-minute restroom break and left 24 minutes before the deadline. The local server above supports the same consent flow when testing a clone. A generic static file server on an unregistered origin supports the offline reader and the local model.
 
 ## What was built for the hackathon
 
