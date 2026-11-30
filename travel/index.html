@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#124839" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./travel.css" />
+    <title>Travel plan · Sara</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p>Sara</p>
+        <h1>Travel plan</h1>
+      </header>
+      <p id="status" role="status">Opening your plan…</p>
+      <section id="trip" hidden>
+        <h2 id="destination"></h2>
+        <p id="summary"></p>
+        <ol id="legs"></ol>
+        <details>
+          <summary>Time for coffee and a restroom</summary>
+          <p>
+            Choose a stop you know. Include time to walk there and back. Sara keeps the restroom
+            time when you skip coffee.
+          </p>
+          <form id="pauses">
+            <label for="pauseStop">Before boarding at</label
+            ><select id="pauseStop"></select
+            ><label for="coffee">Optional coffee (minutes)</label
+            ><input id="coffee" type="number" min="0" max="180" value="0" required /><label
+              for="restroom"
+              >Restroom (minutes)</label
+            ><input id="restroom" type="number" min="0" max="180" value="0" required /><button>
+              Save break times
+            </button>
+          </form>
+        </details>
+        <form id="replan">
+          <label for="start">Where are you starting now?</label
+          ><select id="start"></select>
+          <label for="request">Ask Sara about the saved route</label
+          ><input id="request" placeholder="I missed the bus / He perdido el bus" maxlength="300" />
+          <label id="cloudLabel" hidden
+            ><input type="checkbox" id="cloud" /> Allow Firebase to interpret this request in the
+            cloud when needed</label
+          >
+          <button>Recalculate from now</button>
+        </form>
+        <p id="result" role="status"></p>
+        <details>
+          <summary>Saved timetable sources</summary>
+          <ul id="sources"></ul>
+        </details>
+        <button type="button" id="download">Download travel plan</button
+        ><button type="button" id="share">Share travel plan</button>
+      </section>
+      <button id="sample" type="button">Try a sample airport trip</button>
+      <label for="import">Open a downloaded plan</label
+      ><input id="import" type="file" accept="application/json,.json" />
+    </main>
+    <script type="module" src="./travel.js"></script>
+  </body>
+</html>

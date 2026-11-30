@@ -1,0 +1,9 @@
+{
+  "name": "Sara · Travel plan",
+  "short_name": "Travel plan",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f3ee",
+  "theme_color": "#124839"
+}

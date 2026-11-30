@@ -1,0 +1,32 @@
+name: Publish travel reader
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: travel-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare static site
+        env:
+          OPTIONS: ${{ vars.PUBLIC_FIREBASE_OPTIONS }}
+        run: |
+          mkdir site
+          cp -R index.html travel licenses NOTICE LICENSE site/
+          node --input-type=module -e 'import {writeFileSync} from "node:fs"; const config = JSON.parse(process.env.OPTIONS); writeFileSync("site/travel/firebase-options.js", "export default " + JSON.stringify(config) + ";\n");'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
