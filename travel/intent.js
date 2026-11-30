@@ -1,13 +1,29 @@
 // The model extracts a requested action. Only the timetable calculates times and prices.
 import config from './firebase-options.js';
 
-export const cloudAvailable = Boolean(
-  config.options.projectId &&
-  config.options.appId &&
-  config.options.apiKey &&
-  config.model &&
-  config.appCheckKey,
-);
+function hasCloudSettings(settings) {
+  return Boolean(settings?.options?.projectId && settings.options.appId &&
+    settings.options.apiKey && settings.model && settings.appCheckKey);
+}
+
+const remoteConfigured = Boolean(config.endpoint && globalThis.location?.origin === config.origin);
+export const cloudAvailable = hasCloudSettings(config) || remoteConfigured;
+let downloadedSettings;
+
+async function cloudSettings() {
+  if (hasCloudSettings(config)) return config;
+  if (downloadedSettings) return downloadedSettings;
+  const response = await fetch(config.endpoint, {
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw Error('Cloud configuration is unavailable.');
+  const settings = await response.json();
+  if (!hasCloudSettings(settings)) throw Error('Cloud configuration is incomplete.');
+  downloadedSettings = settings;
+  return settings;
+}
 
 export function literalIntent(text) {
   const words = text
@@ -38,7 +54,8 @@ export async function modelIntent(text, cloud) {
   ] = await Promise.all([import('./firebase-app.js'), import('./firebase-ai.js')]);
   const hybrid = cloud && cloudAvailable && navigator.onLine;
   const name = hybrid ? 'transit-cloud' : 'transit-device';
-  const options = hybrid ? config.options : { projectId: name, appId: name, apiKey: name };
+  const settings = hybrid ? await cloudSettings() : null;
+  const options = settings?.options ?? { projectId: name, appId: name, apiKey: name };
   let app = getApps().find((a) => a.name === name);
   if (!app) {
     app = initializeApp(options, name);
@@ -46,7 +63,7 @@ export async function modelIntent(text, cloud) {
       const { initializeAppCheck, ReCaptchaEnterpriseProvider } =
         await import('./firebase-app-check.js');
       initializeAppCheck(app, {
-        provider: new ReCaptchaEnterpriseProvider(config.appCheckKey),
+        provider: new ReCaptchaEnterpriseProvider(settings.appCheckKey),
         isTokenAutoRefreshEnabled: true,
       });
     }
@@ -59,7 +76,7 @@ export async function modelIntent(text, cloud) {
     ...(hybrid
       ? {
           inCloudParams: {
-            model: config.model,
+            model: settings.model,
             systemInstruction: instruction,
             generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema },
           },

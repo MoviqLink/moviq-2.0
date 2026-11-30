@@ -1,4 +1,4 @@
-const cacheName = 'sara-travel-shell-v3';
+const cacheName = 'sara-travel-shell-v4';
 const scope = self.registration.scope;
 const optionsUrl = new URL('firebase-options.js', scope).href;
 const shell = [

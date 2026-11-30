@@ -21,7 +21,7 @@ Serve the repository with `python3 -m http.server 8080 --bind 127.0.0.1` and ope
 
 `travel/intent.js` imports the Firebase JS SDK, calls `getGenerativeModel` and `generateContent`, and reads the SDK's reported inference source. Local-only requests use `ONLY_ON_DEVICE`. With explicit cloud consent, `PREFER_ON_DEVICE` enables Gemini Developer API fallback under Firebase App Check with reCAPTCHA Enterprise. The model receives the entered sentence and returns a constrained action. The trip and deadline stay in the reader. `travel/schedule.js` uses published or sample departures to calculate the result.
 
-The default checkout runs locally with cloud settings empty. A deployment can supply the public Firebase web options, enabled cloud model and App Check site key through its build settings. App Check must be enabled in the Firebase project and the deployed origin registered. The hosted reader obtains the public browser configuration for its deployment. A sample Pages build workflow is included in `tools/pages-workflow.example.yml` for maintainers who deploy with Actions.
+The default checkout runs locally with cloud interpretation disabled. On the public Pages origin, the reader loads its Firebase web settings from Firebase Hosting after the traveller opts in and requests an interpretation. A deployment can supply the public Firebase web options, enabled cloud model and App Check site key through its build settings. App Check must be enabled in the Firebase project and the deployed origin registered. The hosted reader obtains the public browser configuration for its deployment. A sample Pages build workflow is included in `tools/pages-workflow.example.yml` for maintainers who deploy with Actions.
 
 ## What was built for the hackathon
 
